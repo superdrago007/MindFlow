@@ -18,6 +18,12 @@ import logging
 
 app = FastAPI()
 
+
+@app.get("/healthz", tags=["Health"], include_in_schema=False)
+async def health_check() -> dict[str, str]:
+    """Lightweight process health endpoint for Render's health checks."""
+    return {"status": "ok"}
+
 # Comma-separated list, e.g. "https://mindflow-frontend.onrender.com" once
 # deployed. Render must set this explicitly; local development defaults to
 # Vite's local dev port.

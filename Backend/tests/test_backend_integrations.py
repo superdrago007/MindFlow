@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import math
 import os
 import unittest
@@ -9,6 +10,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import redis
+from fastapi import HTTPException
 
 # Supply inert URLs before importing modules that construct clients/engines.
 os.environ["DATABASE_URL"] = "postgresql://test_user:test_password@localhost:5432/test_db"
@@ -19,8 +21,14 @@ os.environ.pop("RENDER", None)
 from app.config.db_config import build_database_url
 from app.config.redis_config import get_redis_client, validate_redis_url
 from app.models.Note_Embedding_Model import NoteEmbedding
+from app.routers import forgot_password_router
 from app.services import embedding_service
 from scripts import reindex_note_embeddings
+from app.schemas.Forgot_password_schema import (
+    ForgotPasswordEmailRequest,
+    ForgotPasswordResetRequest,
+    ForgotPasswordVerifyOtpRequest,
+)
 
 
 class DatabaseUrlTests(unittest.TestCase):
@@ -64,6 +72,50 @@ class RedisUrlTests(unittest.TestCase):
         client = get_redis_client()
         self.assertIs(client.connection_pool.connection_class, redis.connection.SSLConnection)
         self.assertEqual(client.connection_pool.connection_kwargs["socket_timeout"], 5)
+
+
+class RenderDeploymentTests(unittest.TestCase):
+    def test_health_endpoint_returns_success(self) -> None:
+        from app.Main_router import app, health_check
+
+        self.assertIn("/healthz", {route.path for route in app.routes})
+        self.assertEqual(asyncio.run(health_check()), {"status": "ok"})
+
+    def test_password_reset_endpoints_are_disabled_without_side_effects(self) -> None:
+        requests = [
+            (forgot_password_router.verify_email, ForgotPasswordEmailRequest(email="person@example.com")),
+            (forgot_password_router.send_otp, ForgotPasswordEmailRequest(email="person@example.com")),
+            (
+                forgot_password_router.verify_otp,
+                ForgotPasswordVerifyOtpRequest(email="person@example.com", otp="123456"),
+            ),
+            (
+                forgot_password_router.reset_password,
+                ForgotPasswordResetRequest(
+                    email="person@example.com",
+                    reset_token="a-long-enough-reset-token",
+                    new_password="secure-password",
+                ),
+            ),
+        ]
+
+        for endpoint, payload in requests:
+            with self.subTest(endpoint=endpoint.__name__):
+                with self.assertRaises(HTTPException) as raised:
+                    asyncio.run(endpoint(payload))
+                self.assertEqual(raised.exception.status_code, 503)
+                self.assertEqual(raised.exception.detail, "Password reset is temporarily unavailable.")
+
+    def test_unconfigured_email_does_not_log_recipient_or_otp(self) -> None:
+        from app.utils.email_utils import send_email
+
+        with patch.dict(os.environ, {"SMTP_HOST": "", "SMTP_FROM": ""}):
+            with self.assertLogs("app.utils.email_utils", level="WARNING") as captured:
+                send_email("private@example.com", "Reset", "Your OTP is 123456")
+
+        log_output = "\n".join(captured.output)
+        self.assertNotIn("private@example.com", log_output)
+        self.assertNotIn("123456", log_output)
 
 
 class RetrievalThresholdTests(unittest.TestCase):

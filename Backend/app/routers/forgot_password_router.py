@@ -1,49 +1,45 @@
 import logging
 
-from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, HTTPException, status
 
-from app.config.db_config import get_db
 from app.schemas.Forgot_password_schema import (
     ForgotPasswordEmailRequest,
-    ForgotPasswordGenericResponse,
     ForgotPasswordResetRequest,
-    ForgotPasswordResetResponse,
-    ForgotPasswordSendOtpResponse,
     ForgotPasswordVerifyOtpRequest,
-    ForgotPasswordVerifyOtpResponse,
-)
-from app.services.forgot_password_service import (
-    reset_password_with_token,
-    send_otp_for_forgot_password,
-    verify_email_for_forgot_password,
-    verify_otp_for_forgot_password,
 )
 
 logger = logging.getLogger(__name__)
 
 forgot_password_router = APIRouter(prefix="/forgotPassword", tags=["Forgot Password"])
+PASSWORD_RESET_UNAVAILABLE = "Password reset is temporarily unavailable."
 
 
-@forgot_password_router.post("/verifyEmail", response_model=ForgotPasswordGenericResponse)
-async def verify_email(payload: ForgotPasswordEmailRequest, db: Session = Depends(get_db)):
+def _raise_password_reset_unavailable() -> None:
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail=PASSWORD_RESET_UNAVAILABLE,
+    )
+
+
+@forgot_password_router.post("/verifyEmail")
+async def verify_email(payload: ForgotPasswordEmailRequest):
     logger.info("POST /forgotPassword/verifyEmail")
-    return await verify_email_for_forgot_password(payload.email, db)
+    _raise_password_reset_unavailable()
 
 
-@forgot_password_router.post("/sendotp", response_model=ForgotPasswordSendOtpResponse)
-async def send_otp(payload: ForgotPasswordEmailRequest, db: Session = Depends(get_db)):
+@forgot_password_router.post("/sendotp")
+async def send_otp(payload: ForgotPasswordEmailRequest):
     logger.info("POST /forgotPassword/sendotp")
-    return await send_otp_for_forgot_password(payload.email, db)
+    _raise_password_reset_unavailable()
 
 
-@forgot_password_router.post("/verifyotp", response_model=ForgotPasswordVerifyOtpResponse)
-async def verify_otp(payload: ForgotPasswordVerifyOtpRequest, db: Session = Depends(get_db)):
+@forgot_password_router.post("/verifyotp")
+async def verify_otp(payload: ForgotPasswordVerifyOtpRequest):
     logger.info("POST /forgotPassword/verifyotp")
-    return await verify_otp_for_forgot_password(payload.email, payload.otp, db)
+    _raise_password_reset_unavailable()
 
 
-@forgot_password_router.post("/resetPassword", response_model=ForgotPasswordResetResponse)
-async def reset_password(payload: ForgotPasswordResetRequest, db: Session = Depends(get_db)):
+@forgot_password_router.post("/resetPassword")
+async def reset_password(payload: ForgotPasswordResetRequest):
     logger.info("POST /forgotPassword/resetPassword")
-    return await reset_password_with_token(payload.email, payload.reset_token, payload.new_password, db)
+    _raise_password_reset_unavailable()

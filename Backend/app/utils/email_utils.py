@@ -30,12 +30,7 @@ def send_email(recipient: str, subject: str, body: str) -> None:
     config = _smtp_config()
 
     if not config["host"] or not config["sender"]:
-        logger.warning(
-            "SMTP is not configured. Falling back to log-only mail for recipient=%s subject=%s body=%s",
-            recipient,
-            subject,
-            body,
-        )
+        logger.warning("SMTP is not configured; email delivery was skipped.")
         return
 
     message = EmailMessage()
@@ -54,9 +49,6 @@ def send_email(recipient: str, subject: str, body: str) -> None:
             smtp_client.send_message(message)
     except Exception as exc:
         logger.exception(
-            "SMTP delivery failed. Falling back to log-only mail for recipient=%s subject=%s error=%s body=%s",
-            recipient,
-            subject,
+            "SMTP delivery failed; email delivery was skipped: %s",
             exc,
-            body,
         )
