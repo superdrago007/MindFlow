@@ -18,7 +18,7 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: FRONTEND_ORIGINS
-        value: https://mindflow-frontend.onrender.com
+        value: https://mindflow-frontend-25xp.onrender.com
       - key: RETRIEVAL_SIMILARITY_THRESHOLD
         value: "0.35"
 
