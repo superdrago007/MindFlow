@@ -1,0 +1,3 @@
+# Frontend dependency reference only: this is a Node.js/Vite app, not Python.
+# Install the exact frontend dependency tree with: npm ci
+# Direct dependencies are declared in package.json and locked in package-lock.json.
