@@ -807,7 +807,7 @@ export default function NotesPage() {
   };
 
   return (
-    <main className="aurora-bg min-h-screen overflow-x-hidden px-4 py-5 font-body text-[var(--text-primary)] sm:px-6">
+    <main className="aurora-bg min-h-screen px-4 py-5 font-body text-[var(--text-primary)] sm:px-6">
       <section className="glass-panel-strong soft-glow mx-auto max-w-7xl overflow-hidden rounded-[1.75rem]">
         <header className="border-b border-[var(--glass-border)] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
