@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Calendar, FileText, Link2, Plus, Search, Send, Settings, Sparkles, Tag, User } from "lucide-react";
+import { Bell, BookOpen, FileText, Link2, Plus, Search, Send, Settings, Sparkles, Tag, User } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../components/Button";
@@ -12,20 +12,6 @@ import { minutesUntilExpiry } from "../lib/auth";
 import api, { extractApiError } from "../lib/api";
 import type { ProfileResponse, MetaDataResponse } from "../types/profile";
 import type { RecentNotesResponse } from "../types/notes";
-
-const suggestionItems = [
-  "Connect: Project Planning <-> Sprint Goals",
-  "Review notes from last month",
-  "Tag React Performance as #tutorial"
-];
-
-const popularTagItems = [
-  { name: "work", count: 15, tone: "blue" as const },
-  { name: "learning", count: 12, tone: "green" as const },
-  { name: "ideas", count: 8, tone: "purple" as const },
-  { name: "backend", count: 7, tone: "orange" as const },
-  { name: "frontend", count: 6, tone: "pink" as const }
-];
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -170,7 +156,7 @@ export default function HomePage() {
   };
 
   return (
-    <main className="aurora-bg min-h-screen overflow-x-hidden px-4 py-5 font-body text-[var(--text-primary)] sm:px-6 sm:py-6 lg:px-8">
+    <main className="aurora-bg min-h-screen px-4 py-5 font-body text-[var(--text-primary)] sm:px-6 sm:py-6 lg:px-8">
       <section className="mx-auto max-w-7xl space-y-5">
         <header className="glass-panel-strong soft-glow fade-up rounded-[1.75rem] p-5 sm:p-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -326,57 +312,6 @@ export default function HomePage() {
                 : null}
             </div>
           </section>
-
-          <aside className="space-y-5">
-            <section className="glass-panel fade-up rounded-[1.4rem] p-4">
-              <div className="mb-3 flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-[var(--accent)]" />
-                <h3 className="font-semibold text-[var(--text-primary)]">AI Suggestions</h3>
-              </div>
-              <div className="space-y-2">
-                {suggestionItems.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    className="glass-control elevate-hover w-full rounded-xl px-3 py-2 text-left text-sm text-[var(--text-secondary)]"
-                    onClick={() => navigate(`/ask?prompt=${encodeURIComponent(item)}`)}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            <section className="glass-panel rounded-[1.4rem] p-4">
-              <div className="mb-3 flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-[var(--text-secondary)]" />
-                <h3 className="font-semibold text-[var(--text-primary)]">On This Day</h3>
-              </div>
-              <p className="text-sm text-[var(--text-secondary)]">1 year ago: Ideas for building a personal knowledge management system.</p>
-              <button
-                type="button"
-                className="mt-3 text-sm font-semibold text-[var(--accent)] hover:text-[var(--accent-strong)]"
-                onClick={() => navigate("/notes")}
-              >
-                Open note
-              </button>
-            </section>
-
-            <section className="glass-panel rounded-[1.4rem] p-4">
-              <h3 className="mb-3 font-semibold text-[var(--text-primary)]">Popular Tags</h3>
-              <div className="flex flex-wrap gap-2">
-                {popularTagItems.map((tag) => (
-                  <TagChip
-                    key={tag.name}
-                    name={tag.name}
-                    count={tag.count}
-                    tone={tag.tone}
-                    onClick={() => showFeedback(`Filter by #${tag.name} coming soon`)}
-                  />
-                ))}
-              </div>
-            </section>
-          </aside>
         </div>
       </section>
     </main>

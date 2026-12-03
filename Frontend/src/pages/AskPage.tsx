@@ -131,7 +131,7 @@ export default function AskPage() {
   };
 
   return (
-    <main className="aurora-bg min-h-screen overflow-x-hidden px-4 py-5 font-body text-[var(--text-primary)] sm:px-6 lg:px-8">
+    <main className="aurora-bg min-h-screen px-4 py-5 font-body text-[var(--text-primary)] sm:px-6 lg:px-8">
       <section className="mx-auto max-w-7xl space-y-5">
         <header className="glass-panel-strong soft-glow fade-up rounded-[1.75rem] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
